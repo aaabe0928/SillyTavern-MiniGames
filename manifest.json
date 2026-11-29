@@ -1,0 +1,10 @@
+{
+  "display_name": "Mini Games 小游戏",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "you",
+  "version": "0.1.0"
+}
