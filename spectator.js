@@ -10,6 +10,34 @@ const EV = {
 
 export function resetSpectator() { moveCount = 0; }
 
+// 读取角色绑定的世界书 + 角色卡内嵌 character_book，只取常驻（蓝灯）条目
+async function getCharLore(ctx, char, sub) {
+    const entries = [];
+    try {
+        const worldName = char?.data?.extensions?.world;
+        if (worldName) {
+            let data = null;
+            if (typeof ctx.loadWorldInfo === 'function') data = await ctx.loadWorldInfo(worldName);
+            else {
+                const wi = await import('../../../world-info.js');
+                data = await wi.loadWorldInfo?.(worldName);
+            }
+            if (data?.entries) entries.push(...Object.values(data.entries));
+        }
+        const book = char?.data?.character_book?.entries;
+        if (Array.isArray(book)) entries.push(...book.map(e => ({
+            content: e.content, constant: e.constant, disable: e.enabled === false,
+        })));
+    } catch (e) { console.warn('[MiniGames] 世界书读取失败', e); return ''; }
+
+    const seen = new Set();
+    return entries
+        .filter(e => e && !e.disable && e.constant && e.content)
+        .map(e => sub(e.content).trim())
+        .filter(t => t && !seen.has(t) && seen.add(t))
+        .join('\n\n');
+}
+
 export async function onGameEvent(settings, game, event, detail, showBubble) {
     if (!settings.spectatorEnabled) return;
     const cooling = Date.now() - lastTime < settings.cooldownSec * 1000;
@@ -28,11 +56,13 @@ export async function onGameEvent(settings, game, event, detail, showBubble) {
     showBubble(char, '……');
     try {
         const sub = s => (ctx.substituteParams ? ctx.substituteParams(s || '') : (s || ''));
+        const lore = settings.useLorebook ? await getCharLore(ctx, char, sub) : '';
         const persona = settings.usePersona ? (ctx.powerUserSettings?.persona_description || '').trim() : '';
         const sys =
             `<character>\n你是${char.name}。\n${sub(char.description)}\n` +
             (char.personality ? `性格：${sub(char.personality)}\n` : '') +
             `</character>\n` +
+            (lore ? `<lore>\n${lore}\n</lore>\n` : '') +
             (persona ? `<user_persona>\n${ctx.name1}：${sub(persona)}\n</user_persona>\n` : '') +
             `<scene>${ctx.name1}正在玩「${game.name}」，你坐在旁边观战。</scene>\n` +
             `<rules>\n- 只输出${char.name}嘴上说的一句话，60字以内，要符合角色性格和说话习惯\n` +

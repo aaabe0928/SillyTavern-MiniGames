@@ -22,8 +22,8 @@ async function loadModules() {
 }
 
 const NAME = 'MiniGames';
-const defaults = { apiUrl: '', apiKey: '', model: '', spectatorEnabled: true, usePersona: true, everyNMoves: 15, cooldownSec: 20, extraPrompt: '', bgImage: '', bgDim: 30, modelList: [] };
-const BOUND = ['apiUrl', 'apiKey', 'model', 'spectatorEnabled', 'usePersona', 'everyNMoves', 'cooldownSec', 'extraPrompt', 'bgDim'];
+const defaults = { apiUrl: '', apiKey: '', model: '', spectatorEnabled: true, usePersona: true, useLorebook: false, everyNMoves: 15, cooldownSec: 20, extraPrompt: '', bgImage: '', bgDim: 30, modelList: [] };
+const BOUND = ['apiUrl', 'apiKey', 'model', 'spectatorEnabled', 'usePersona', 'useLorebook', 'everyNMoves', 'cooldownSec', 'extraPrompt', 'bgDim'];
 // GAMES 在 loadModules() 中填充
 
 const instances = {};
@@ -234,6 +234,7 @@ const settingsHtml = () => `
   <div class="mg-group">
     <label class="mg-switch"><span>角色观战</span><input id="mg-spectatorEnabled" type="checkbox"><i></i></label>
     <label class="mg-switch"><span>让角色知道我的人设</span><input id="mg-usePersona" type="checkbox"><i></i></label>
+    <label class="mg-switch"><span>读取角色世界书（仅蓝灯）</span><input id="mg-useLorebook" type="checkbox"><i></i></label>
     <label class="mg-field"><span>每几步说话</span><input id="mg-everyNMoves" class="mg-input" type="number" min="1"></label>
     <label class="mg-field"><span>冷却（秒）</span><input id="mg-cooldownSec" class="mg-input" type="number" min="0"></label>
   </div>
